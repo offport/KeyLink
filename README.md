@@ -13,6 +13,10 @@ KeyLink makes a phone show up on a computer as an ordinary keyboard and mouse, o
 
 ![KeyLink: media keys and paste](screenshots/keylink-more.png)
 
+The second look, Space grey (the THEME button switches between the two):
+
+![KeyLink in the Space grey theme: start screen, phone keyboard, PC keyboard and media keys](screenshots/keylink-space-grey.png)
+
 ## What it does
 
 - **Keyboard:** a compact phone layout, a full PC layout (function keys, Ctrl, Alt, Win or Cmd) and a media layout (play, next, volume, mute).
