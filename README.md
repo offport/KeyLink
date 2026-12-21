@@ -2,6 +2,9 @@
 
 **Use an Android phone as a keyboard, trackpad and media keys for a computer.**
 
+> [!IMPORTANT]
+> **Root required for USB mode.** The USB cable link needs a rooted phone (Magisk) and a kernel with the USB HID gadget function. **Bluetooth mode works without root.**
+
 KeyLink makes a phone show up on a computer as an ordinary keyboard and mouse, over a **USB cable** (rooted phones) or **Bluetooth** (no root). Nothing is installed on the computer, so it also works where you cannot install software or where USB drives are blocked.
 
 **[Try the live demo](https://offport.github.io/KeyLink/)** (the app's real screen in your browser, with sample data).
