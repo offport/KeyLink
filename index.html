@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyLink · live demo</title>
+<meta name="description" content="Use an Android phone as a keyboard, trackpad and media keys for a computer. Clickable demo with sample data.">
+<style>
+@font-face{font-family:Plex;font-weight:400;src:url(assets/fonts/IBMPlexMono-Regular.woff2) format("woff2")}
+@font-face{font-family:Plex;font-weight:600;src:url(assets/fonts/IBMPlexMono-SemiBold.woff2) format("woff2")}
+:root{--g:#00FF41;--mid:#12B83A;--dim:#0C7A28;--line:#0B3F17;--panel:#020B04}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:#000}
+body{font-family:Plex,ui-monospace,Consolas,monospace;color:var(--g);font-size:15px;line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr) 393px;gap:48px;align-items:start}
+h1{font-size:40px;font-weight:600;letter-spacing:3px;line-height:1}
+h1 i{display:inline-block;width:17px;height:34px;background:var(--g);margin-left:8px;vertical-align:-3px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tag{margin-top:14px;color:var(--mid);font-size:16px}
+.badge{display:inline-block;margin-top:22px;border:1px solid var(--g);padding:5px 10px;font-size:12.5px;font-weight:600;letter-spacing:2px}
+h2{margin-top:30px;font-size:12.5px;font-weight:400;letter-spacing:2.5px;color:var(--mid);text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid var(--line)}
+p{margin-top:12px}
+ol{margin:12px 0 0 0;list-style:none;counter-reset:n}
+ol li{counter-increment:n;padding:7px 0 7px 38px;position:relative;border-bottom:1px solid var(--line)}
+ol li::before{content:counter(n,decimal-leading-zero);position:absolute;left:0;color:var(--mid)}
+.states{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+button,.btn{font:600 13px Plex,ui-monospace,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--g);background:#000;border:1px solid var(--dim);padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--g)}
+button.on{background:var(--g);color:#000;border-color:var(--g)}
+button:focus-visible,.btn:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.links{display:flex;gap:8px;margin-top:30px;flex-wrap:wrap}
+.btn.main{background:var(--g);color:#000;border-color:var(--g)}
+.note{margin-top:26px;font-size:13px;color:var(--mid);border:1px solid var(--line);background:var(--panel);padding:12px 14px}
+.phone{position:sticky;top:24px;width:393px;border:1px solid var(--g);background:#000;box-shadow:0 0 40px rgba(0,255,65,.16)}
+.phone .cap{display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:2px;color:var(--mid);padding:7px 12px;border-bottom:1px solid var(--line)}
+.phone iframe{display:block;width:391px;height:760px;border:0;background:#000}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:28px;padding:26px 16px 36px}
+  .phone{position:static;width:100%;max-width:393px;margin:0 auto;order:-1}
+  .phone iframe{width:100%;height:min(760px,calc(100vh - 80px))}
+  h1{font-size:32px}h1 i{height:28px;width:14px}
+}
+@media (prefers-reduced-motion:reduce){h1 i{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <h1>KEYLINK<i></i></h1>
+    <p class="tag">Use an Android phone as a keyboard, trackpad and media keys for a computer</p>
+    <span class="badge">LIVE DEMO · SAMPLE DATA</span>
+    <h2>What it is</h2>
+    <p>KeyLink makes a rooted Android phone appear to a computer as an ordinary USB keyboard and mouse, or as a Bluetooth one without root. Nothing is installed on the computer.</p>
+    <h2>Try it</h2>
+    <ol><li>Choose USB CABLE or BLUETOOTH to connect.</li><li>Type on the keys, switch between PHONE, PC and MUSIC layouts.</li><li>Drag on the pad to move the pointer; PASTE types a block of text.</li><li>THEME switches between the two looks.</li></ol>
+    
+    <p class="note">This is the app's real screen running in your browser. Nothing here touches a phone or a computer: every figure is made up and every button only changes the sample.</p>
+    <div class="links"><a class="btn main" href="https://github.com/offport/KeyLink">Source on GitHub</a><a class="btn" href="https://github.com/offport/KeyLink#build">How to build it</a></div>
+  </main>
+  <div class="phone"><div class="cap"><span>KEYLINK</span><span>DEMO</span></div><iframe id="app" title="KeyLink app demo" src="assets/index.html"></iframe></div>
+</div>
+<script>
+document.querySelectorAll("[data-h]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-h]").forEach(x => x.classList.toggle("on", x === b));
+  const f = document.getElementById("app"); f.src = "about:blank";
+  setTimeout(() => f.src = "assets/index.html" + b.dataset.h, 30);
+});
+</script>
+</body>
+</html>

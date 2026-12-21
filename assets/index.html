@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KeyLink</title>
+<style>
+@font-face{font-family:Plex;font-weight:400;src:url(fonts/IBMPlexMono-Regular.woff2) format("woff2")}
+@font-face{font-family:Plex;font-weight:600;src:url(fonts/IBMPlexMono-SemiBold.woff2) format("woff2")}
+:root{--bg:#000;--g:#00FF41;--mid:#12B83A;--dim:#0C7A28;--line:#0B3F17;--panel:#020B04}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg)}
+body{font-family:Plex,monospace;color:var(--g);-webkit-user-select:none;user-select:none;overflow:hidden;touch-action:none;display:flex;flex-direction:column;padding:10px 8px 8px}
+body.mock{padding-top:49px;padding-bottom:60px}
+button{font-family:inherit;color:var(--g);background:transparent;border:0}
+.top{display:flex;align-items:center;gap:10px;flex:none;padding:0 4px 9px}
+.brand{font-size:21px;font-weight:600;letter-spacing:2px}.brand span{color:var(--mid)}
+.lamp{width:11px;height:11px;border:2px solid var(--dim);flex:none}
+body.on.host .lamp{background:var(--g);border-color:var(--g);box-shadow:0 0 12px var(--g)}
+body.on:not(.host) .lamp{border-color:var(--g)}
+.stat{font-size:12px;letter-spacing:1px;color:var(--mid);flex:1;line-height:1.3;min-width:0}
+body.on.host .stat{color:var(--g)}
+.top button{font-size:12px;font-weight:600;letter-spacing:1.5px;padding:8px 9px;border:1px solid var(--g);flex:none}
+/* mouse half */
+#mouse{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:5px}
+#pad{flex:1;min-height:0;border:1px solid var(--line);background:var(--panel);position:relative;display:flex;align-items:center;justify-content:center}
+#pad.touch{border-color:var(--g)}
+#pad span{font-size:12px;color:var(--dim);text-align:left;line-height:1.85;letter-spacing:.3px;pointer-events:none}
+#pad span b{display:inline-block;width:17px;height:17px;line-height:16px;text-align:center;border:1px solid var(--dim);color:var(--mid);margin-right:7px;font-size:11px}
+.mb{display:flex;gap:5px;flex:none;height:50px}
+.mb button{flex:1;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:600;letter-spacing:2px;color:var(--mid)}
+.mb button.down{background:var(--g);color:#000;border-color:var(--g)}
+/* bar between the halves */
+.bar{display:flex;gap:5px;flex:none;padding:7px 0 6px}
+.bar button{flex:1;font-size:12px;font-weight:600;letter-spacing:2px;padding:7px 0;border:1px solid var(--line);color:var(--mid)}
+.bar button.on{background:var(--g);color:#000;border-color:var(--g)}
+.bar button.vib{flex:.45}.bar button.vib.on{background:transparent;color:var(--g);border-color:var(--g)}
+/* keyboard half */
+#kb{flex:none;display:flex;flex-direction:column;gap:4px}
+.r{display:flex;gap:3px;height:46px}
+.pc .r{height:42px;gap:2px}.pc .r.fn{height:32px}
+.r.ex{height:36px}
+.k{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--panel);font-size:19px;font-weight:600;display:flex;align-items:center;justify-content:center;position:relative;color:var(--g);overflow:hidden}
+.pc .k{font-size:14.5px}
+.k small{position:absolute;top:0;right:2px;font-size:9px;font-weight:400;color:var(--dim)}
+.k.w{font-size:11px;letter-spacing:1px;color:var(--mid)}
+.pc .k.w,.pc .r.fn .k{font-size:8.5px;letter-spacing:0}
+.r.fn .k{color:var(--mid)}
+.k.down{background:var(--g);color:#000;border-color:var(--g)}.k.down small{color:#000}
+.k.held{border-color:var(--g);color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
+.k.lock{background:var(--mid);color:#000;border-color:var(--g)}
+.sp{flex:.5 1 0}
+/* music and video keys */
+.mu .r{height:74px;gap:5px}.mu .r.sm{height:56px}
+.mu .k{flex-direction:column;gap:5px;font-size:10.5px;letter-spacing:1.5px;font-weight:600;color:var(--mid)}
+.mu .k svg{width:30px;height:30px;fill:var(--g)}.mu .r.sm .k svg{width:22px;height:22px}
+.mu .k.down{color:#000}.mu .k.down svg{fill:#000}
+body.alu .mu .k{font-size:10.5px;letter-spacing:.2px;text-transform:lowercase;color:#c9cacd;border-radius:9px}
+body.alu .mu .k svg{fill:#f3f3f4}body.alu .mu .k.down{color:#fff}body.alu .mu .k.down svg{fill:#fff}
+/* switched-off screen */
+#off{flex:1;min-height:0;display:none;flex-direction:column;justify-content:center;padding:0 12px}
+body.offv #off{display:flex} body.offv #mouse,body.offv .bar,body.offv #kb,body.offv #bPow{display:none}
+body.alu #bTheme,body.alu #bPow{text-transform:lowercase}
+#off b{display:block;font-size:22px;letter-spacing:2px;line-height:1.3;margin-bottom:12px}
+#off p{font-size:14.5px;line-height:1.55;color:var(--mid);margin-bottom:12px}
+#off p.warn{border-left:2px solid var(--g);padding-left:11px;color:var(--g)}
+.way{display:block;width:100%;text-align:left;border:1px solid var(--g);padding:14px 14px;margin-top:12px}
+.way u{display:block;text-decoration:none;font-size:17px;font-weight:600;letter-spacing:3px}
+.way i{display:block;font-style:normal;font-size:13px;color:var(--mid);margin-top:5px;line-height:1.45}
+.way:active{background:var(--line)}
+
+/* ---------- second theme, "Space grey": a dark grey laptop body, black keys with white legends, a glass trackpad ---------- */
+body.alu{--g:#f1f1f2;--mid:#c6c7ca;--dim:#a4a5a9;--line:#55565a;--panel:#737478;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f1f1f2;
+  background:linear-gradient(168deg,#8a8b8f 0%,#727377 45%,#636468 100%)}
+html.alu{background:#6c6d71}
+body.alu .brand{font-weight:600;letter-spacing:.5px;font-size:20px;color:#f4f4f5}body.alu .brand span{color:#c3c4c7;font-weight:400}
+body.alu .lamp{border-radius:50%;border:0;width:9px;height:9px;background:#4e4f53;box-shadow:inset 0 1px 1px rgba(0,0,0,.4)}
+body.alu.on.host .lamp{background:#32d15d;box-shadow:0 0 7px rgba(50,209,93,.95)}
+body.alu.on:not(.host) .lamp{background:#f5b13a}
+body.alu .stat{letter-spacing:.2px;font-size:12px;color:#c6c7ca}body.alu.on.host .stat{color:#f1f1f2}
+body.alu .top button{letter-spacing:.3px;font-weight:500;font-size:12.5px;border:0;border-radius:7px;padding:8px 13px;color:#f4f4f5;background:linear-gradient(#97989c,#7e7f83);box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.22)}
+body.alu #pad{border:1px solid #57585c;border-radius:14px;background:linear-gradient(170deg,#7c7d81,#6d6e72);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 2px rgba(0,0,0,.12)}
+body.alu #pad.touch{border-color:#3f4043;background:linear-gradient(170deg,#747579,#66676b)}
+body.alu #pad span{color:#b3b4b8;font-size:12.5px;letter-spacing:0;line-height:1.8}
+body.alu #pad span b{border-radius:50%;border-color:#a4a5a9;color:#d0d1d4;font-weight:500}
+body.alu .mb{gap:7px}
+body.alu .mb button{border:0;border-radius:10px;letter-spacing:.3px;font-weight:500;font-size:13px;text-transform:lowercase;color:#f1f1f2;background:linear-gradient(#939498,#7b7c80);box-shadow:0 1px 2px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2)}
+body.alu .mb button.down{background:linear-gradient(#5f6064,#6b6c70);color:#fff;box-shadow:inset 0 1px 4px rgba(0,0,0,.5)}
+body.alu .bar{gap:0;margin:8px 0 7px;padding:2px;border-radius:9px;background:#525357;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+body.alu .bar button{border:0;border-radius:7px;letter-spacing:.2px;font-weight:500;font-size:12.5px;text-transform:lowercase;color:#c6c7ca;padding:7px 0}
+body.alu .bar button.on,body.alu .bar button.vib.on{background:#a2a3a7;color:#161617;box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+body.alu #kb{background:#0b0b0c;border-radius:11px;padding:6px;gap:4px;box-shadow:inset 0 1px 3px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.14)}
+body.alu .r{gap:4px}body.alu .pc .r{gap:3px}
+body.alu .k{border:0;border-radius:6px;background:linear-gradient(#2a2b2e,#1c1d1f);color:#f3f3f4;font-weight:500;font-size:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 1px 1px rgba(0,0,0,.6)}
+body.alu .pc .k{font-size:13.5px;border-radius:4px}
+body.alu .k small{color:#a9abaf;font-size:8.5px;right:3px;top:1px}
+body.alu .k.w{color:#e4e4e6;letter-spacing:0;font-size:10.5px;font-weight:500;text-transform:lowercase}
+body.alu .pc .k.w,body.alu .pc .r.fn .k{font-size:8px;letter-spacing:0;text-transform:lowercase}
+body.alu .r.fn .k{color:#d0d1d3}
+body.alu .k.down{background:#5a5b5f;color:#fff;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}body.alu .k.down small{color:#e4e4e6}
+body.alu .k.held{box-shadow:inset 0 0 0 1.5px #f3f3f4;color:#fff}
+body.alu .k.lock{background:#f3f3f4;color:#1c1d1f;box-shadow:none}
+body.alu:not(.on) .k{color:#77797d}
+body.alu #off b{font-weight:600;letter-spacing:0;font-size:23px;color:#f6f6f7}
+body.alu #off p{color:#d6d7da;font-size:15px}
+body.alu .way{border:0;border-radius:13px;background:linear-gradient(#939498,#7d7e82);box-shadow:0 1px 3px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2)}
+body.alu .way u{letter-spacing:.2px;font-weight:600;font-size:17px;color:#fff}body.alu .way i{color:#e0e1e3;font-size:13.5px}
+body.alu .way:active{background:#6a6b6f}
+#bTheme{margin-right:-4px}
+#wait{display:none;text-align:center;padding:0 22px;max-width:340px}
+#wait b{display:block;font-size:14px;letter-spacing:1.5px;color:var(--g);margin-bottom:8px}
+#wait p{font-size:13px;line-height:1.6;color:var(--mid);margin:0 0 14px}
+#wait button{font:inherit;font-size:12.5px;font-weight:600;letter-spacing:1.5px;color:var(--g);background:none;border:1px solid var(--g);padding:11px 14px}
+body.pairing #wait{display:block}body.pairing #pad>span{display:none}
+body.alu #wait b{letter-spacing:.3px;color:#fff}body.alu #wait p{color:#e0e1e3}
+body.alu #wait button{letter-spacing:.3px;border:0;border-radius:9px;color:#f4f4f5;background:linear-gradient(#97989c,#7e7f83);box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.22)}
+.os{display:flex;align-items:center;gap:6px;margin:0 0 12px}
+.os span{font-size:11.5px;letter-spacing:1.5px;color:var(--mid);margin-right:4px}
+.os button{flex:1;font:inherit;font-size:12px;font-weight:600;letter-spacing:1px;padding:10px 4px;color:var(--mid);background:none;border:1px solid var(--line)}
+.os button.on{color:#000;background:var(--g);border-color:var(--g)}
+body.alu .os span{letter-spacing:.3px;color:#e0e1e3}
+body.alu .os button{letter-spacing:.2px;border:0;border-radius:8px;color:#e0e1e3;background:#5a5b5f;box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+body.alu .os button.on{color:#161617;background:#c9cacd;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.bar button{letter-spacing:1.2px}.bar button.pst{flex:.8}
+#paste{display:none;position:absolute;left:0;right:0;top:var(--toph,56px);bottom:0;z-index:5;background:#000;padding:10px 10px 12px;flex-direction:column;gap:9px}
+body.pasting #paste{display:flex}
+#paste .ph{display:flex;align-items:center;justify-content:space-between}#paste .ph b{font-size:15px;letter-spacing:2px;color:var(--g)}
+#paste p{margin:0;font-size:13px;line-height:1.5;color:var(--mid)}
+#paste button{font:inherit;font-size:12.5px;font-weight:600;letter-spacing:1.5px;color:var(--g);background:none;border:1px solid var(--line);padding:11px 12px}
+#paste textarea{flex:1;min-height:90px;resize:none;font:inherit;font-size:15px;line-height:1.45;color:var(--g);background:#020a04;border:1px solid var(--line);padding:10px;outline:none;user-select:text;-webkit-user-select:text}
+#paste .prow{display:flex;gap:6px}#paste .prow button{flex:1}
+#paste .go{background:var(--g);color:#000;border-color:var(--g);padding:14px}
+#paste .pinfo{font-size:12.5px;color:var(--mid);min-height:18px;line-height:1.4}
+body.alu #paste{background:#6c6d71}body.alu #paste .ph b{letter-spacing:.3px;color:#fff}body.alu #paste p,body.alu #paste .pinfo{color:#e0e1e3}
+body.alu #paste button{letter-spacing:.3px;border:0;border-radius:9px;color:#f4f4f5;background:linear-gradient(#97989c,#7e7f83);box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.22)}
+body.alu #paste .go{background:#e9eaec;color:#161617}
+body.alu #paste textarea{border:0;border-radius:10px;background:#1c1d1f;color:#f3f3f4;font-family:inherit}
+</style>
+</head>
+<body class="offv">
+<div class="top">
+  <div class="brand">KEY<span>LINK</span></div><i class="lamp"></i><div class="stat" id="stat"></div>
+  <button id="bTheme">THEME</button><button id="bPow">OFF</button>
+</div>
+<div id="mouse">
+  <div id="pad"><div id="wait"><b>WAITING FOR A COMPUTER</b><p>On the computer open Bluetooth settings, choose "Add device" and pick this phone. If it was paired before this app existed, remove it there and pair again.</p><button id="bPair">MAKE THIS PHONE VISIBLE</button></div><span><b>1</b> move · tap: click · tap twice: double click<br>tap, then touch and slide: drag<br><b>2</b> slide: scroll · tap: right click · pinch: zoom<br><b>3</b> tap: middle click · swipe up: all windows<br>swipe down: desktop · sideways: switch app</span></div>
+  <div class="mb"><button data-b="1">LEFT</button><button data-b="2">RIGHT</button></div>
+</div>
+<div class="bar" id="bar"><button data-l="phone" class="on">PHONE</button><button data-l="pc">PC</button><button data-l="music">MUSIC</button><button id="bPaste" class="pst">PASTE</button><button id="bVib" class="vib on">BUZZ</button></div>
+<div id="paste"><div class="ph"><b>PASTE TEXT</b><button id="pClose">CLOSE</button></div>
+  <p>Put the text here, then send it. The phone types it on the computer, at the cursor, key by key.</p>
+  <textarea id="pText" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Text to type on the computer"></textarea>
+  <div class="pinfo" id="pInfo"></div>
+  <div class="prow"><button id="pClip">FROM CLIPBOARD</button><button id="pClear">CLEAR</button></div>
+  <button id="pGo" class="go">TYPE IT ON THE COMPUTER</button></div>
+<div id="kb"></div>
+<div id="off"></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+/* USB keyboard codes (HID usage page 7) */
+const L = "abcdefghijklmnopqrstuvwxyz", K = {}; for (let i = 0; i < 26; i++) K[L[i]] = 4 + i;
+"1234567890".split("").forEach((c, i) => K[c] = 30 + i);
+Object.assign(K, { ENTER: 40, ESC: 41, BKSP: 42, TAB: 43, SPACE: 44, "-": 45, "=": 46, "[": 47, "]": 48, "\\": 49, ";": 51, "'": 52, "`": 53, ",": 54, ".": 55, "/": 56, CAPS: 57, DEL: 76, RIGHT: 79, LEFT: 80, DOWN: 81, UP: 82, HOME: 74, END: 77, PGUP: 75, PGDN: 78, PRT: 70 });
+for (let i = 1; i <= 12; i++) K["F" + i] = 57 + i;
+const MOD = { CTRL: 1, SHIFT: 2, ALT: 4, WIN: 8, ALTGR: 64 };
+const SH = { "1": "!", "2": "@", "3": "#", "4": "$", "5": "%", "6": "^", "7": "&", "8": "*", "9": "(", "0": ")", "-": "_", "=": "+", "[": "{", "]": "}", "\\": "|", ";": ":", "'": '"', "`": "~", ",": "<", ".": ">", "/": "?" };
+const CHAR = {}; for (const c of "1234567890-=[]\\;'`,./") { CHAR[c] = [K[c], 0]; CHAR[SH[c]] = [K[c], 2]; }   // a printed symbol -> key and whether Shift is needed
+const SHOW = { BKSP: "\u232B", UP: "\u2191", DOWN: "\u2193", LEFT: "\u2190", RIGHT: "\u2192", SPACE: "", ALTGR: "ALTGR", PRT: "PRT", ENTER: "ENTER", SYM: "?123", ABC: "ABC", SHIFT: "SHIFT" };
+const PC = [
+  ["fn", "ESC", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "DEL"],
+  ["", "`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "BKSP:1.5"],
+  ["", "TAB:1.4", "q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "[", "]", "\\"],
+  ["", "CAPS:1.6", "a", "s", "d", "f", "g", "h", "j", "k", "l", ";", "'", "ENTER:1.8"],
+  ["", "SHIFT:2", "z", "x", "c", "v", "b", "n", "m", ",", ".", "/", "UP", "PRT"],
+  ["", "CTRL:1.4", "WIN:1.3", "ALT:1.3", "SPACE:5", "ALTGR:1.4", "LEFT", "DOWN", "RIGHT"]];
+const EX = ["ex", "ESC", "TAB", "CTRL", "ALT", "WIN", "LEFT", "DOWN", "UP", "RIGHT"];
+const PHONE = [EX,
+  ["", "q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+  ["", "_sp", "a", "s", "d", "f", "g", "h", "j", "k", "l", "_sp"],
+  ["", "SHIFT:1.5", "z", "x", "c", "v", "b", "n", "m", "BKSP:1.5"],
+  ["", "SYM:1.5", ",", "SPACE:5", ".", "ENTER:1.7"]];
+const SYMS = [EX,
+  ["", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  ["", "@", "#", "$", "%", "&", "-", "+", "(", ")", "/"],
+  ["", "*", '"', "'", ":", ";", "!", "?", "=", "_", "BKSP:1.5"],
+  ["", "ABC:1.5", "\\", "SPACE:4", "[", "]", "ENTER:1.7"]];
+/* music and video keys: the first six are real media keys (they work whatever window is in front); the last row sends
+   ordinary keys that most video players understand */
+const MEDIA = { PREV: [0xB6, "PREVIOUS", "M6 5h2.4v14H6zM20 5v14L9.5 12z"], PLAY: [0xCD, "PLAY / PAUSE", "M3 5v14l9-7zM14.5 5H17v14h-2.5zM19.5 5H22v14h-2.5z"], NEXT: [0xB5, "NEXT", "M15.6 5H18v14h-2.4zM4 5v14l10.5-7z"],
+  VOLDN: [0xEA, "VOLUME -", "M3 9v6h4l5 4V5L7 9zM15 11h7v2h-7z"], MUTE: [0xE2, "MUTE", "M3 9v6h4l5 4V5L7 9zM15 9.9l1.4-1.4 2.1 2.1 2.1-2.1L22 9.9 19.9 12l2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"], VOLUP: [0xE9, "VOLUME +", "M3 9v6h4l5 4V5L7 9zM15 11h2.5V8.5h2V11H22v2h-2.5v2.5h-2V13H15z"] };
+const VIDEO = { SEEKB: ["LEFT", "BACK", "M12 6v12L3.5 12zM21 6v12l-8.5-6z"], FULL: ["f", "FULL SCREEN", "M4 4h6v2H6v4H4zM20 4v6h-2V6h-4V4zM4 20v-6h2v4h4v2zM20 20h-6v-2h4v-4h2z"], SEEKF: ["RIGHT", "FORWARD", "M3 6v12l8.5-6zM12 6v12l8.5-6z"] };
+const MUSIC = [["", "PREV", "PLAY", "NEXT"], ["", "VOLDN", "MUTE", "VOLUP"], ["sm", "SEEKB", "FULL", "SEEKF"]];
+let layout = "phone", sym = false, mods = 0, locked = 0, state = { state: "off" };
+const attr = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+/* which computer: decides the names on two keys, the direction of scrolling and what the three-finger gestures send */
+let os = localStorage.getItem("os") === "mac" ? "mac" : "pc";
+const MACNAME = { WIN: "CMD", ALT: "OPT", ALTGR: "OPT" };
+function draw() {
+  if (layout === "music") { $("kb").className = "mu";
+    $("kb").innerHTML = MUSIC.map(r => `<div class="r ${r[0]}">` + r.slice(1).map(id => { const d = MEDIA[id] || VIDEO[id]; return `<button class="k" data-k="${id}"><svg viewBox="0 0 24 24"><path d="${d[2]}"/></svg>${d[1]}</button>`; }).join("") + "</div>").join(""); return; }
+  const rows = layout === "pc" ? PC : sym ? SYMS : PHONE, pc = layout === "pc", up = !pc && !!(mods & 2);
+  $("kb").className = pc ? "pc" : "";
+  $("kb").innerHTML = rows.map(r => `<div class="r ${r[0]}">` + r.slice(1).map(t => { if (t === "_sp") return '<i class="sp"></i>';
+    const [id, w] = t.length > 1 && t.includes(":") && t !== ":" ? t.split(":") : [t], word = id.length > 1;
+    const face = os === "mac" && MACNAME[id] ? MACNAME[id] : SHOW[id] !== undefined ? SHOW[id] : id.length === 1 ? (pc || up ? id.toUpperCase() : id) : id;
+    return `<button class="k ${word ? "w" : ""}" data-k="${attr(id)}" style="flex-grow:${w || 1}">${pc && SH[id] ? `<small>${attr(SH[id])}</small>` : ""}${attr(face)}</button>`; }).join("") + "</div>").join("");
+  paintMods();
+}
+function paintMods() { for (const b of document.querySelectorAll(".k")) { const m = MOD[b.dataset.k]; if (m) { b.classList.toggle("held", !!(mods & m) && !(locked & m)); b.classList.toggle("lock", !!(locked & m)); } } }
+/* modifiers are sticky: tap = applies to the next key, tap twice = stays on, tap again = off */
+let rep = 0, repT = 0;
+function send(code, m) { phone.key(code, m); }
+function press(id, el) {
+  if (state.state !== "on") return;
+  phone.tick("key");
+  if (id === "SYM" || id === "ABC") { sym = id === "SYM"; draw(); return; }
+  if (MEDIA[id]) { const u = MEDIA[id][0]; phone.media(u); el.classList.add("down"); el._media = true; clearTimeout(repT); clearInterval(rep);
+    if (id === "VOLUP" || id === "VOLDN") repT = setTimeout(() => { rep = setInterval(() => { phone.media(u); phone.tick("scroll"); }, 110); }, 420);      // holding a volume key keeps going
+    return; }
+  if (VIDEO[id]) id = VIDEO[id][0];
+  const m = MOD[id];
+  if (m) { if (locked & m) { locked &= ~m; mods &= ~m; } else if (mods & m) locked |= m; else mods |= m; send(0, mods); if (m === 2 && layout === "phone") draw(); else paintMods(); return; }
+  const c = K[id] !== undefined ? [K[id], 0] : CHAR[id]; if (!c) return;
+  const mm = mods | c[1]; send(c[0], mm); el.classList.add("down"); el._m = mm;
+  clearTimeout(repT); clearInterval(rep);
+  repT = setTimeout(() => { rep = setInterval(() => { send(0, mm); send(c[0], mm); phone.tick("scroll"); }, 45); }, 420);
+}
+function release(el) { clearTimeout(repT); clearInterval(rep); if (!el.classList.contains("down")) return; el.classList.remove("down");
+  if (el._media) { el._media = false; return; }
+  const had = mods; mods = locked; send(0, mods); if ((had ^ mods) & 2 && layout === "phone") draw(); else paintMods(); }
+const touches = new Map();
+$("kb").addEventListener("pointerdown", e => { const b = e.target.closest(".k"); if (!b) return; e.preventDefault(); touches.set(e.pointerId, b); press(b.dataset.k, b); });
+for (const ev of ["pointerup", "pointercancel"]) window.addEventListener(ev, e => { const b = touches.get(e.pointerId); if (b) { touches.delete(e.pointerId); release(b); } });
+let buzz = localStorage.getItem("buzz") !== "0";
+const realTick = k => { if (buzz) phone._tick(k); };
+$("bar").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "bPaste") { openPaste(); return; }
+  if (b.id === "bVib") { buzz = !buzz; localStorage.setItem("buzz", buzz ? "1" : "0"); b.classList.toggle("on", buzz); b.textContent = buzz ? "BUZZ" : "QUIET"; if (buzz) phone.tick("button"); return; }
+  layout = b.dataset.l; sym = false; for (const x of $("bar").querySelectorAll("[data-l]")) x.classList.toggle("on", x === b); draw(); };
+
+/* ---------- touchpad, with the gestures of a laptop trackpad ---------- */
+// 1 finger: move; tap = click; tap twice = double click; tap, then touch again and slide = drag.
+// 2 fingers: slide = scroll (both directions, coasting after a flick); tap = right click; pinch = zoom (Ctrl + wheel).
+// 3 fingers: tap = middle click; swipe up = all windows, down = desktop, left / right = previous / next app (Windows shortcuts).
+let btn = 0;
+function mouse(dx, dy, wheel, pan) { if (state.state === "on") phone.mouse(dx, dy, btn, wheel || 0, pan || 0); }
+function click(b, times) { phone.tick("button"); for (let i = 0; i < (times || 1); i++) setTimeout(() => { btn |= b; mouse(0, 0); btn &= ~b; setTimeout(() => mouse(0, 0), 20); }, i * 70); }
+function shortcut(code, m) { phone.tick("button"); phone.key(code, m); phone.key(0, m & ~2); phone.key(0, mods); }
+const pad = $("pad"), fingers = new Map(), TAP_MS = 230, TAP_PX = 12, AGAIN_MS = 260;
+let g = null, tapTimer = 0, lastTap = 0, coast = 0, accX = 0, accY = 0;
+const centre = () => { let x = 0, y = 0; for (const p of fingers.values()) { x += p[0]; y += p[1]; } return [x / fingers.size, y / fingers.size]; };
+const spread = () => { const p = [...fingers.values()]; return p.length < 2 ? 0 : Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); };
+function stopCoast() { cancelAnimationFrame(coast); coast = 0; }
+function scrollBy(g, dy, dx) { g.sy += dy / 13; g.sx += dx / 13; const ny = Math.trunc(g.sy), nx = Math.trunc(g.sx); if (!ny && !nx) return; g.sy -= ny; g.sx -= nx; phone.tick("scroll"); const sg = os === "mac" ? -1 : 1; mouse(0, 0, ny * sg, -nx * sg); }
+pad.addEventListener("pointerdown", e => { e.preventDefault(); pad.setPointerCapture(e.pointerId); stopCoast();
+  if (!fingers.size) { const again = Date.now() - lastTap < AGAIN_MS; if (again) clearTimeout(tapTimer);
+    g = { t: Date.now(), moved: 0, max: 0, again, drag: false, mode: "", sy: 0, sx: 0, d0: 0, pinch: 0, travel: [0, 0], done: false, vel: [] }; accX = accY = 0; }
+  fingers.set(e.pointerId, [e.clientX, e.clientY]); g.max = Math.max(g.max, fingers.size); if (fingers.size === 2) g.d0 = spread(); pad.classList.add("touch"); });
+pad.addEventListener("pointermove", e => { const p = fingers.get(e.pointerId); if (!p || !g) return;
+  const c0 = centre(); const dx1 = e.clientX - p[0], dy1 = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; const c1 = centre(), dx = c1[0] - c0[0], dy = c1[1] - c0[1];
+  g.moved += Math.abs(dx1) + Math.abs(dy1);
+  if (g.max === 1) {
+    if (g.again && !g.drag && g.moved > 4) { g.drag = true; lastTap = 0; btn |= 1; phone.tick("button"); mouse(0, 0); }      // tap, then touch and slide: drag
+    const v = Math.hypot(dx, dy), k = 1.5 + Math.min(1.6, Math.max(0, v - 3) / 9);                                   // faster strokes travel further
+    accX += dx * k; accY += dy * k; const mx = Math.trunc(accX), my = Math.trunc(accY); if (mx || my) { accX -= mx; accY -= my; mouse(Math.max(-127, Math.min(127, mx)), Math.max(-127, Math.min(127, my))); }
+  } else if (g.max === 2 && fingers.size === 2) {
+    g.travel[0] += dx; g.travel[1] += dy; const dd = spread() - g.d0;
+    if (!g.mode && (Math.abs(dd) > 26 || Math.hypot(g.travel[0], g.travel[1]) > 9)) g.mode = Math.abs(dd) > 1.6 * Math.hypot(g.travel[0], g.travel[1]) ? "pinch" : "scroll";
+    if (g.mode === "scroll") { scrollBy(g, dy, dx); g.vel.push([performance.now(), dy, dx]); if (g.vel.length > 8) g.vel.shift(); }
+    else if (g.mode === "pinch") { const n = Math.trunc((dd - g.pinch) / 22); if (n) { g.pinch += n * 22; if (os === "mac") { for (let i = 0; i < Math.abs(n); i++) shortcut(n > 0 ? 46 : 45, 8); }                 // Mac: Cmd with + or -
+      else { phone.tick("scroll"); phone.key(0, mods | 1); mouse(0, 0, n); phone.key(0, mods); } } }
+  } else if (g.max >= 3 && !g.done) { g.travel[0] += dx; g.travel[1] += dy; const [tx, ty] = g.travel;
+    if (Math.max(Math.abs(tx), Math.abs(ty)) > 45) { g.done = true;
+      const mac = os === "mac";
+      if (Math.abs(ty) > Math.abs(tx)) ty < 0 ? (mac ? shortcut(82, 1) : shortcut(43, 8)) : (mac ? shortcut(68, 0) : shortcut(7, 8));            // up: Win+Tab (all windows); down: Win+D (desktop)
+      else tx > 0 ? shortcut(43, mac ? 8 : 4) : shortcut(43, mac ? 10 : 6); } }                                   // right: Alt+Tab; left: Alt+Shift+Tab
+});
+for (const ev of ["pointerup", "pointercancel"]) pad.addEventListener(ev, e => { if (!fingers.delete(e.pointerId) || fingers.size || !g) return; pad.classList.remove("touch");
+  const quick = ev === "pointerup" && Date.now() - g.t < TAP_MS && g.moved < TAP_PX * g.max, live = state.state === "on";
+  if (g.drag) { btn &= ~1; phone.tick("scroll"); mouse(0, 0); }
+  else if (quick && live) {
+    if (g.max === 1) { if (g.again) { lastTap = 0; click(1, 2); } else { lastTap = Date.now(); tapTimer = setTimeout(() => { lastTap = 0; click(1); }, AGAIN_MS); } }   // a single tap waits a moment in case a second touch follows
+    else if (g.max === 2) click(2); else click(4); }
+  else if (g.mode === "scroll" && g.vel.length > 2) {                                         // coast after a flick, slowing down
+    const now = performance.now(), recent = g.vel.filter(v => now - v[0] < 90); let vy = 0, vx = 0; for (const v of recent) { vy += v[1]; vx += v[2]; }
+    vy /= 5.5; vx /= 5.5; const gg = g; let prev = now;
+    if (Math.hypot(vx, vy) > 2.5) { const step = t => { const f = Math.min(3, (t - prev) / 16.7); prev = t; scrollBy(gg, vy * f, vx * f); vy *= Math.pow(0.955, f); vx *= Math.pow(0.955, f); coast = Math.hypot(vx, vy) > 0.35 ? requestAnimationFrame(step) : 0; }; coast = requestAnimationFrame(step); } }
+  g = null; });
+for (const b of document.querySelectorAll(".mb button")) { const bit = +b.dataset.b;
+  b.addEventListener("pointerdown", e => { e.preventDefault(); b.setPointerCapture(e.pointerId); phone.tick("button"); btn |= bit; b.classList.add("down"); mouse(0, 0); });
+  for (const ev of ["pointerup", "pointercancel"]) b.addEventListener(ev, () => { if (btn & bit) phone.tick("scroll"); btn &= ~bit; b.classList.remove("down"); mouse(0, 0); }); }
+
+/* ---------- connection ---------- */
+function render() {
+  const s = state.state, on = s === "on", bt = state.link === "bt";
+  document.body.classList.toggle("on", on); document.body.classList.toggle("host", on && !!state.host); document.body.classList.toggle("offv", !on); document.body.classList.toggle("pairing", on && bt && !state.host);
+  $("stat").innerHTML = on ? (bt ? "BLUETOOTH" : "USB") + "<br>" + (state.host ? (bt && state.name ? state.name.toUpperCase() : "CONNECTED") : bt ? "PAIR FROM THE PC" : "WAITING FOR A PC") : s === "starting" ? "SWITCHING ON" : s === "stopping" ? "SWITCHING OFF" : "OFF";
+  if (!on) $("off").innerHTML = s === "failed" ? `<b>COULD NOT SWITCH ON</b><p>${state.err || ""}</p><button class="way" data-w="${state.link || "usb"}"><u>TRY AGAIN</u></button>`
+    : s === "starting" || s === "stopping" ? `<b>${s === "starting" ? "SWITCHING ON" : "SWITCHING OFF"}</b><p>${bt ? "Setting up Bluetooth." : "The USB connection restarts for a moment."}</p>`
+    : `<b>USE THIS PHONE AS A KEYBOARD AND MOUSE</b><p>The computer sees an ordinary keyboard and mouse. Nothing to install on it.</p>
+      <div class="os"><span>COMPUTER</span><button data-os="pc" class="${os === "pc" ? "on" : ""}">WINDOWS / LINUX</button><button data-os="mac" class="${os === "mac" ? "on" : ""}">MAC</button></div>
+      <button class="way" data-w="usb"><u>USB CABLE</u><i>Plug the phone into the computer. It shows up as a plain keyboard and mouse and nothing else, so it also works where USB drives are blocked, at login screens and in the BIOS.</i></button>
+      <button class="way" data-w="bt"><u>BLUETOOTH</u><i>No cable. Pair once from the computer's Bluetooth settings; after that it reconnects by itself.</i></button>`;
+}
+$("off").onclick = e => { const o = e.target.closest("[data-os]"); if (o) { os = o.dataset.os; localStorage.setItem("os", os); phone.tick("key"); render(); draw(); return; } const b = e.target.closest(".way"); if (b) { phone.enable(b.dataset.w); poll(); } };
+$("bPair").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); if (base.pair) base.pair(); });
+$("bPow").onclick = () => { mods = locked = 0; btn = 0; phone.disable(); poll(); draw(); };
+/* two looks: "Phosphor" (green on black) and "Space grey" (dark grey body, black keys); the choice is remembered */
+let theme = localStorage.getItem("theme") === "alu" ? "alu" : "phosphor";
+function applyTheme() { document.body.classList.toggle("alu", theme === "alu"); document.documentElement.classList.toggle("alu", theme === "alu"); if (base.theme) base.theme(theme); }
+$("bTheme").onclick = () => { theme = theme === "alu" ? "phosphor" : "alu"; localStorage.setItem("theme", theme); applyTheme(); phone.tick("key"); };
+function poll() { try { state = JSON.parse(phone.state()); } catch (e) { } render(); }
+/* ---------- paste: a long text from the phone, typed on the computer key by key ---------- */
+let pasteTimer = 0;
+function pasteInfo() { const t = $("pText").value; let odd = 0; for (const ch of t) if (!(ch === "\n" || ch === "\t" || ch === "\r" || (ch >= " " && ch <= "~"))) odd++;
+  $("pInfo").textContent = !t.length ? "" : t.length + " characters" + (odd ? ". " + odd + " cannot be typed (only English letters, digits and common symbols can) and will be left out." : "."); }
+function openPaste() { document.body.classList.add("pasting"); if (!$("pText").value) $("pText").value = base.clip ? base.clip() : ""; pasteInfo(); }
+function closePaste() { if (base.typeStop) base.typeStop(); clearInterval(pasteTimer); pasteTimer = 0; $("pGo").textContent = "TYPE IT ON THE COMPUTER"; $("pText").blur(); document.body.classList.remove("pasting"); }
+$("pClose").onclick = closePaste;
+$("pClip").onclick = () => { $("pText").value = base.clip ? base.clip() : ""; pasteInfo(); if (!$("pText").value) $("pInfo").textContent = "The phone's clipboard has no text."; };
+$("pClear").onclick = () => { $("pText").value = ""; pasteInfo(); };
+$("pText").oninput = pasteInfo;
+$("pGo").onclick = () => {
+  if (pasteTimer) { base.typeStop(); return; }                                            // pressed while typing: stop
+  const t = $("pText").value; if (!t) return;
+  if (state.state !== "on" || !state.host) { $("pInfo").textContent = "No computer is connected."; return; }
+  $("pText").blur(); phone.tick("button"); base.type(t); $("pGo").textContent = "STOP";
+  pasteTimer = setInterval(() => { let j = {}; try { j = JSON.parse(base.typeState()); } catch (e) { }
+    $("pInfo").textContent = (j.on ? "Typing: " : j.done < j.total ? "Stopped at " : "Done: ") + j.done + " of " + j.total + " characters" + (j.skipped ? ", " + j.skipped + " left out" : "") + ".";
+    if (!j.on) { clearInterval(pasteTimer); pasteTimer = 0; $("pGo").textContent = "TYPE IT ON THE COMPUTER"; } }, 200); };
+window.goBack = () => { if (document.body.classList.contains("pasting")) { closePaste(); return true; } return false; };
+/* the phone's own volume buttons change the computer's volume while connected (called by the app; returns false to let the phone handle them) */
+window.volumeKey = up => { if (state.state !== "on") return false; phone.media(up ? 0xE9 : 0xEA); return true; };
+
+function mockPhone() { document.body.classList.add("mock"); let st = "off", t = 0, link = "usb"; window.__keys = []; window.__mouse = [];
+  return { enable(w) { link = w; st = "starting"; t = Date.now(); }, disable() { st = "off"; }, tick(kind) { (window.__ticks = window.__ticks || []).push(kind); if (navigator.vibrate) navigator.vibrate(kind === "button" ? 18 : kind === "key" ? 9 : 4); },
+    state() { if (st === "starting" && Date.now() - t > 900) st = "on"; return JSON.stringify({ state: st, link, host: !location.hash.includes("nohost"), name: "Desktop-PC", err: "" }); },
+    key(code, m) { window.__keys.push([code, m]); },
+    clip() { return "Sample text from the phone's clipboard.\nSecond line, with symbols: @ # 100% caf\u00e9"; },
+    type(t) { this._t = { on: true, done: 0, total: t.length, skipped: 0 }; window.__typed = t; this._i = setInterval(() => { const s = this._t; s.done = Math.min(s.total, s.done + 9); if (s.done >= s.total) { s.on = false; clearInterval(this._i); } }, 100); },
+    typeState() { return JSON.stringify(this._t || { on: false, done: 0, total: 0, skipped: 0 }); }, typeStop() { if (this._t) this._t.on = false; clearInterval(this._i); }, media(u) { (window.__media = window.__media || []).push(u.toString(16)); }, mouse(dx, dy, b, w, h) { window.__mouse.push([dx, dy, b, w, h]); } }; }
+const base = window.phone || mockPhone();
+const phone = { enable: w => base.enable(w), disable: () => base.disable(), state: () => base.state(), key: (c, m) => base.key(c, m), media: u => base.media(u), mouse: (x, y, b, w, h) => base.mouse(x, y, b, w, h), _tick: k => base.tick(k), tick: k => realTick(k) };
+$("bVib").classList.toggle("on", buzz); $("bVib").textContent = buzz ? "BUZZ" : "QUIET";
+document.documentElement.style.setProperty("--toph", (document.querySelector(".top").getBoundingClientRect().bottom + 4) + "px");
+applyTheme(); draw(); setInterval(poll, 700); poll();
+</script>
+</body>
+</html>
